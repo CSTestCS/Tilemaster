@@ -1,5 +1,11 @@
 # Tilemaster
 
+<p align="center">
+  <a href="https://github.com/CSTestCS/Tilemaster/raw/claude/dreamy-lamport-i9o6lh/dist/Tilemaster-windows.zip">
+    <img src="https://img.shields.io/badge/Download-Tilemaster%20for%20Windows%20(.zip)-2f7ae5?style=for-the-badge&logo=windows&logoColor=white" alt="Download Tilemaster for Windows (.zip)">
+  </a>
+</p>
+
 A Windows desktop app for making **seamless tiling textures** and **tiling them up** to any resolution.
 
 ## Download / build

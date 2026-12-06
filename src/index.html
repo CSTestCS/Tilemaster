@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self'; script-src 'self'">
+<title>Tilemaster</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header id="topbar">
+  <div class="brand"><img src="icon.png" alt=""> Tilemaster</div>
+  <div class="tabs" role="tablist">
+    <button class="tab active" data-mode="tilemaker" title="Make a seamless tile (wrap-around editing)">Tile Maker</button>
+    <button class="tab" data-mode="tileup" title="Repeat the texture X × Y times and set the output resolution">Tile Up</button>
+  </div>
+  <div class="actions">
+    <button id="btnNew" title="New blank canvas (Ctrl+N)">New</button>
+    <button id="btnOpen" title="Open a texture (Ctrl+O)">Open Texture…</button>
+    <button id="btnUndo" title="Undo (Ctrl+Z)">Undo</button>
+    <button id="btnRedo" title="Redo (Ctrl+Y)">Redo</button>
+    <button id="btnExport" class="primary" title="Export merged PNG (Ctrl+E)">Export PNG…</button>
+  </div>
+</header>
+
+<div id="optionsbar">
+  <div class="opts tm-only" id="brushOpts">
+    <label>Color <input type="color" id="brushColor" value="#ffffff"></label>
+    <label>Size <input type="range" id="brushSize" min="1" max="256" value="8"><input type="number" id="brushSizeNum" min="1" max="256" value="8" class="num"></label>
+    <label>Hardness <input type="range" id="brushHardness" min="0" max="100" value="100"></label>
+    <label>Opacity <input type="range" id="brushOpacity" min="1" max="100" value="100"></label>
+    <label>Shape <select id="brushShape"><option value="round">Round</option><option value="square">Square (pixel)</option></select></label>
+  </div>
+  <div class="opts tm-only" id="moveOpts">
+    <span class="hint">Drag to move the selected layer — anything leaving one edge wraps around to the opposite edge. Arrow keys nudge (Shift = 10 px). Shift-drag locks the axis.</span>
+  </div>
+  <div class="opts tu-only">
+    <span class="hint">Tile Up preview — drag to pan, mouse wheel to zoom.</span>
+  </div>
+  <div class="spacer"></div>
+  <div class="opts">
+    <button id="btnZoomOut" title="Zoom out (-)">−</button>
+    <span id="zoomLabel">100%</span>
+    <button id="btnZoomIn" title="Zoom in (+)">+</button>
+    <button id="btnFit" title="Fit to view (0)">Fit</button>
+    <button id="btnActual" title="Actual pixels (1)">1:1</button>
+  </div>
+</div>
+
+<main id="main">
+  <nav id="toolbar" class="tm-only">
+    <button class="tool active" data-tool="move" title="Move layer (V)">✥<span>Move</span></button>
+    <button class="tool" data-tool="brush" title="Brush (B)">✎<span>Brush</span></button>
+    <button class="tool" data-tool="eraser" title="Eraser (E)">⌫<span>Erase</span></button>
+    <button class="tool" data-tool="picker" title="Eyedropper (I) — or Alt+click with the brush">⊙<span>Pick</span></button>
+    <button class="tool" data-tool="pan" title="Pan (H) — or hold Space / middle mouse">✋<span>Pan</span></button>
+  </nav>
+
+  <section id="viewport">
+    <canvas id="view"></canvas>
+    <div id="empty">
+      <div class="empty-card">
+        <h2>Open a texture to get started</h2>
+        <p>Drag and drop an image here, paste one with Ctrl+V, or:</p>
+        <div class="row center">
+          <button id="emptyOpen" class="primary">Open Texture…</button>
+          <button id="emptyNew">New Blank Canvas…</button>
+        </div>
+      </div>
+    </div>
+    <div id="dropOverlay">Drop image(s) — first opens as texture, or adds layers to the current texture</div>
+  </section>
+
+  <aside id="panel">
+    <!-- TILE MAKER PANEL -->
+    <div class="tm-only">
+      <section class="group">
+        <h3>View</h3>
+        <label class="check"><input type="checkbox" id="optPreviews" checked> Show 8 tiling previews</label>
+        <label class="check"><input type="checkbox" id="optDim" checked> Dim previews</label>
+        <label class="check"><input type="checkbox" id="optBorder" checked> Show tile border</label>
+      </section>
+
+      <section class="group">
+        <h3>Layers</h3>
+        <div class="row wrap">
+          <button id="btnAddImageLayer" title="Import an image as a new layer">+ Image</button>
+          <button id="btnAddEmptyLayer" title="New transparent layer the size of the canvas">+ Empty</button>
+          <button id="btnDupLayer" title="Duplicate layer">Dup</button>
+          <button id="btnDelLayer" title="Delete layer (Del)">Delete</button>
+        </div>
+        <ul id="layerList"></ul>
+        <div class="row wrap">
+          <button id="btnLayerUp" title="Move layer up">▲ Up</button>
+          <button id="btnLayerDown" title="Move layer down">▼ Down</button>
+          <button id="btnMergeDown" title="Merge into the layer below">Merge ↓</button>
+          <button id="btnFlatten" title="Merge all layers">Flatten</button>
+        </div>
+      </section>
+
+      <section class="group" id="layerProps">
+        <h3>Selected Layer</h3>
+        <label>Name <input type="text" id="layerName"></label>
+        <label>Opacity <input type="range" id="layerOpacity" min="0" max="100" value="100"><span id="layerOpacityVal" class="val">100%</span></label>
+        <label>Blend
+          <select id="layerBlend">
+            <option value="source-over">Normal</option>
+            <option value="multiply">Multiply</option>
+            <option value="screen">Screen</option>
+            <option value="overlay">Overlay</option>
+            <option value="darken">Darken</option>
+            <option value="lighten">Lighten</option>
+            <option value="color-dodge">Color dodge</option>
+            <option value="color-burn">Color burn</option>
+            <option value="hard-light">Hard light</option>
+            <option value="soft-light">Soft light</option>
+            <option value="difference">Difference</option>
+            <option value="exclusion">Exclusion</option>
+            <option value="hue">Hue</option>
+            <option value="saturation">Saturation</option>
+            <option value="color">Color</option>
+            <option value="luminosity">Luminosity</option>
+          </select>
+        </label>
+        <div class="row">
+          <label>X <input type="number" id="layerX" class="num"></label>
+          <label>Y <input type="number" id="layerY" class="num"></label>
+        </div>
+        <div class="info" id="layerSize"></div>
+        <div class="row wrap">
+          <button id="btnFlipH" title="Flip horizontally">Flip ↔</button>
+          <button id="btnFlipV" title="Flip vertically">Flip ↕</button>
+          <button id="btnRotate" title="Rotate 90° clockwise">Rotate 90°</button>
+          <button id="btnResizeLayer" title="Resize this layer">Resize…</button>
+          <button id="btnCenterLayer" title="Center layer on the canvas">Center</button>
+        </div>
+      </section>
+
+      <section class="group">
+        <h3>Canvas</h3>
+        <div class="info" id="canvasInfo">—</div>
+        <div class="row wrap">
+          <button id="btnOffsetHalf" title="Shift every layer by half the canvas size — reveals seams in the middle">Offset ½</button>
+        </div>
+      </section>
+    </div>
+
+    <!-- TILE UP PANEL -->
+    <div class="tu-only">
+      <section class="group">
+        <h3>Repeat</h3>
+        <p class="info">How many copies of the texture along each axis.</p>
+        <div class="row">
+          <label>X <input type="number" id="tuX" class="num" min="1" max="256" value="2"></label>
+          <label>Y <input type="number" id="tuY" class="num" min="1" max="256" value="2"></label>
+        </div>
+        <div class="info" id="tuTiledInfo">—</div>
+      </section>
+
+      <section class="group">
+        <h3>Output Resolution</h3>
+        <div class="row">
+          <label>W <input type="number" id="tuW" class="num wide" min="1" max="16384"></label>
+          <label>H <input type="number" id="tuH" class="num wide" min="1" max="16384"></label>
+        </div>
+        <label class="check"><input type="checkbox" id="tuLock" checked> Lock aspect ratio</label>
+        <div class="row wrap scale-btns">
+          <button data-scale="0.25">25%</button>
+          <button data-scale="0.5">50%</button>
+          <button data-scale="1">100%</button>
+          <button data-scale="2">200%</button>
+          <button data-scale="4">400%</button>
+        </div>
+        <h4>Resampling</h4>
+        <label class="check"><input type="radio" name="tuSmooth" value="1" checked> Smooth (antialiased)</label>
+        <label class="check"><input type="radio" name="tuSmooth" value="0"> Nearest neighbor (sharp pixels, no antialiasing)</label>
+        <div class="info" id="tuOutInfo">—</div>
+        <div class="error" id="tuError"></div>
+      </section>
+
+      <section class="group">
+        <div class="row wrap">
+          <button id="btnTuApply" title="Replace the document with this result so you can keep editing it">Apply to Document</button>
+          <button id="btnTuExport" class="primary">Export PNG…</button>
+        </div>
+      </section>
+    </div>
+  </aside>
+</main>
+
+<footer id="status">
+  <span id="statusDoc">No texture</span>
+  <span id="statusPos"></span>
+  <span id="statusMsg"></span>
+</footer>
+
+<div id="modal" class="hidden">
+  <form id="modalForm" class="modal-card">
+    <h3 id="modalTitle"></h3>
+    <div id="modalBody"></div>
+    <div class="row end">
+      <button type="button" id="modalCancel">Cancel</button>
+      <button type="submit" class="primary" id="modalOk">OK</button>
+    </div>
+  </form>
+</div>
+
+<input type="file" id="fileInput" accept="image/*" multiple hidden>
+<script src="imaging.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

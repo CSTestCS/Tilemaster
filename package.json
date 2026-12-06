@@ -1,0 +1,48 @@
+{
+  "name": "tilemaster",
+  "productName": "Tilemaster",
+  "version": "1.0.0",
+  "description": "Make seamless tiling textures and tile them up to any resolution.",
+  "main": "main.js",
+  "author": "Tilemaster",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "dist:win": "electron-builder --win --x64",
+    "dist:win:portable": "electron-builder --win portable --x64"
+  },
+  "devDependencies": {
+    "electron": "^45.6.1",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.tilemaster.app",
+    "productName": "Tilemaster",
+    "copyright": "Tilemaster",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "src/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        { "target": "portable", "arch": ["x64"] },
+        { "target": "nsis", "arch": ["x64"] }
+      ],
+      "icon": "build/icon.png"
+    },
+    "portable": {
+      "artifactName": "Tilemaster-${version}-portable.exe"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "Tilemaster-${version}-setup.exe"
+    }
+  }
+}

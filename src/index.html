@@ -171,8 +171,9 @@
           <button data-scale="4">400%</button>
         </div>
         <h4>Resampling</h4>
-        <label class="check"><input type="radio" name="tuSmooth" value="1" checked> Smooth (antialiased)</label>
-        <label class="check"><input type="radio" name="tuSmooth" value="0"> Nearest neighbor (sharp pixels, no antialiasing)</label>
+        <label class="check"><input type="radio" name="tuMethod" value="smooth" checked> Smooth (antialiased)</label>
+        <label class="check"><input type="radio" name="tuMethod" value="nearest"> Nearest neighbor (sharp pixels, no antialiasing)</label>
+        <label class="check" title="Each new pixel takes the exact colour found at the centre of the area it covers in the original. Use it to shrink upscaled pixel art (e.g. a 1024×1024 image of a 16×16 texture) back to clean pixels."><input type="radio" name="tuMethod" value="center"> Pixel-center sampling (best for shrinking upscaled pixel art)</label>
         <div class="info" id="tuOutInfo">—</div>
         <div class="error" id="tuError"></div>
       </section>

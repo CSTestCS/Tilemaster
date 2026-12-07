@@ -125,6 +125,34 @@
     return out;
   }
 
+  /**
+   * Pixel-center sampling: every output pixel takes the exact colour of the
+   * source pixel under its centre. With a 1024px image of 16 big "pixels",
+   * resizing to 16 picks the middle of each block, so no colours are blended.
+   */
+  function resampleCenter(src, w, h) {
+    w = Math.max(1, Math.round(w));
+    h = Math.max(1, Math.round(h));
+    const sw = src.width, sh = src.height;
+    const sd = ctx2d(src).getImageData(0, 0, sw, sh).data;
+    const out = makeCanvas(w, h);
+    const g = ctx2d(out);
+    const od = g.createImageData(w, h);
+    const d = od.data;
+    const xs = new Int32Array(w);
+    for (let x = 0; x < w; x++) xs[x] = Math.min(sw - 1, Math.floor(((x + 0.5) * sw) / w));
+    for (let y = 0; y < h; y++) {
+      const sy = Math.min(sh - 1, Math.floor(((y + 0.5) * sh) / h));
+      const row = sy * sw;
+      for (let x = 0; x < w; x++) {
+        const si = (row + xs[x]) * 4, di = (y * w + x) * 4;
+        d[di] = sd[si]; d[di + 1] = sd[si + 1]; d[di + 2] = sd[si + 2]; d[di + 3] = sd[si + 3];
+      }
+    }
+    g.putImageData(od, 0, 0);
+    return out;
+  }
+
   function flip(src, horizontal) {
     const c = makeCanvas(src.width, src.height);
     const g = ctx2d(c);
@@ -170,6 +198,6 @@
 
   window.Imaging = {
     MAX_DIM, MAX_PIXELS, mod, makeCanvas, ctx2d, cloneCanvas, drawWrapped, tile,
-    wrapPad, resample, flip, rotate90, canvasToPngBytes, imageToCanvas,
+    wrapPad, resample, resampleCenter, flip, rotate90, canvasToPngBytes, imageToCanvas,
   };
 })();

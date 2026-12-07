@@ -39,7 +39,7 @@ Set **X** and **Y**: the texture is repeated that many times along each axis and
 For example, a 4×4 texture with X = 3, Y = 4 gives a 12×16 canvas.
 
 Then set the **output resolution** (width/height, aspect lock, 25%–400% presets) and choose
-**Smooth (antialiased)** or **Nearest neighbor (no antialiasing)** resampling. Smooth resampling
+**Smooth (antialiased)**, **Nearest neighbor (no antialiasing)** or **Pixel-center sampling** resampling. Pixel-center sampling gives each new pixel the exact colour at the centre of the area it covers in the original. Use it to shrink upscaled pixel art back to clean pixels (for example a 1024×1024 picture of a 16×16 texture, back to 16×16). Smooth resampling
 treats the image as tiling, so the result stays seamless. **Apply to Document** makes the result
 the new canvas so you can keep editing it.
 

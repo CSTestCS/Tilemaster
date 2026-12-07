@@ -15,7 +15,7 @@
     zoom: 1, panX: 0, panY: 0,
     showPreviews: true, dimPreviews: true, showBorder: true,
     brush: { color: '#ffffff', size: 8, hardness: 100, opacity: 100, shape: 'round' },
-    tu: { x: 2, y: 2, scaleX: 1, scaleY: 1, lock: true, smooth: true },
+    tu: { x: 2, y: 2, scaleX: 1, scaleY: 1, lock: true, method: 'smooth' }, // smooth | nearest | center
     spaceDown: false,
   };
   let nextLayerId = 1;
@@ -164,7 +164,9 @@
     const comp = getComposite();
     const tiled = I.tile(comp, state.tu.x, state.tu.y);
     const [ow, oh] = outSize();
-    tuResult = (ow === tiled.width && oh === tiled.height) ? tiled : I.resample(tiled, ow, oh, state.tu.smooth, true);
+    if (ow === tiled.width && oh === tiled.height) tuResult = tiled;
+    else if (state.tu.method === 'center') tuResult = I.resampleCenter(tiled, ow, oh);
+    else tuResult = I.resample(tiled, ow, oh, state.tu.method === 'smooth', true);
     tuDirty = false;
     return tuResult;
   }
@@ -178,7 +180,7 @@
     if (document.activeElement !== $('#tuW')) $('#tuW').value = d ? ow : '';
     if (document.activeElement !== $('#tuH')) $('#tuH').value = d ? oh : '';
     $('#tuLock').checked = state.tu.lock;
-    $$('input[name=tuSmooth]').forEach((r) => { r.checked = (r.value === '1') === state.tu.smooth; });
+    $$('input[name=tuMethod]').forEach((r) => { r.checked = r.value === state.tu.method; });
     $('#tuTiledInfo').textContent = d
       ? `${d.width}×${d.height} texture × (${state.tu.x}, ${state.tu.y}) = ${tw}×${th} px`
       : 'Open a texture first.';
@@ -1012,8 +1014,8 @@
     state.tu.scaleX = state.tu.scaleY = Number(b.dataset.scale);
     tuChanged(); fitView();
   }));
-  $$('input[name=tuSmooth]').forEach((r) => r.addEventListener('change', () => {
-    state.tu.smooth = $('input[name=tuSmooth]:checked').value === '1';
+  $$('input[name=tuMethod]').forEach((r) => r.addEventListener('change', () => {
+    state.tu.method = $('input[name=tuMethod]:checked').value;
     tuChanged();
   }));
   $('#btnTuApply').addEventListener('click', () => {
